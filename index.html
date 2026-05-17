@@ -1,0 +1,2462 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MealMart — Smart Tiffin Subscription</title>
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Nunito:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --saffron: #FF6B00;
+      --saffron-light: #FFF3E8;
+      --saffron-dark: #CC5500;
+      --turmeric: #F5A623;
+      --leaf: #2D7A3A;
+      --leaf-light: #E8F5EA;
+      --leaf-dark: #1B5225;
+      --cream: #FFFBF5;
+      --card: #FFFFFF;
+      --text: #1A1209;
+      --text-muted: #6B5E4E;
+      --border: #EDE5D8;
+      --veg: #2D7A3A;
+      --nonveg: #C0392B;
+      --sidebar-w: 240px;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5 {
+      font-family: 'Baloo 2', cursive;
+    }
+
+    /* LAYOUT */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: var(--sidebar-w);
+      background: #1A1209;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100vh;
+      z-index: 100;
+      overflow-y: auto;
+    }
+
+    .main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      min-height: 100vh;
+    }
+
+    /* SIDEBAR */
+    .sidebar-logo {
+      padding: 24px 20px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .sidebar-logo h2 {
+      font-size: 22px;
+      color: var(--turmeric);
+      letter-spacing: -0.5px;
+    }
+
+    .sidebar-logo span {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.4);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .sidebar-nav {
+      padding: 16px 12px;
+      flex: 1;
+    }
+
+    .nav-section-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: rgba(255, 255, 255, 0.35);
+      padding: 8px 10px 4px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.65);
+      margin-bottom: 2px;
+      transition: all 0.15s;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+    }
+
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.07);
+      color: #fff;
+    }
+
+    .nav-item.active {
+      background: var(--saffron);
+      color: #fff;
+    }
+
+    .nav-item svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    /* VEG TOGGLE */
+    .veg-toggle-wrap {
+      padding: 16px 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .veg-toggle-label {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.45);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .toggle-row {
+      display: flex;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .toggle-btn {
+      flex: 1;
+      padding: 7px 4px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: 'Nunito', sans-serif;
+      transition: all 0.2s;
+      color: rgba(255, 255, 255, 0.45);
+      background: none;
+    }
+
+    .toggle-btn.active-veg {
+      background: var(--veg);
+      color: #fff;
+    }
+
+    .toggle-btn.active-nonveg {
+      background: var(--nonveg);
+      color: #fff;
+    }
+
+    /* TOPBAR */
+    .topbar {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .topbar-title {
+      font-size: 20px;
+      font-family: 'Baloo 2', cursive;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .topbar-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--saffron);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .cart-btn {
+      position: relative;
+      background: var(--saffron-light);
+      border: 1px solid rgba(255, 107, 0, 0.2);
+      border-radius: 10px;
+      padding: 7px 14px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--saffron);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cart-badge {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      background: var(--saffron);
+      color: #fff;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      font-size: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+    }
+
+    /* PAGE CONTENT */
+    .page {
+      padding: 28px;
+    }
+
+    /* LOGIN */
+    .login-outer {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      position: relative;
+      background: url('https://images.pexels.com/photos/17050759/pexels-photo-17050759.jpeg?auto=compress&cs=tinysrgb&w=1920') center/cover no-repeat fixed;
+    }
+
+    .login-outer::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 0;
+    }
+
+    .login-card {
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 24px;
+      padding: 40px;
+      max-width: 420px;
+      width: 100%;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 8px 40px rgba(0, 0, 0, 0.3);
+      position: relative;
+      z-index: 1;
+    }
+
+    .login-logo {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .login-logo h1 {
+      font-size: 32px;
+      color: #fff;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .login-logo p {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.75);
+      margin-top: 4px;
+    }
+
+    .login-logo img {
+      width: 180px;
+      height: auto;
+      margin-bottom: 8px;
+      filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.3));
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .login-card .form-group label {
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: 'Nunito', sans-serif;
+      color: var(--text);
+      background: #FFFDF9;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .login-card .form-input {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+    }
+
+    .login-card .form-input::placeholder {
+      color: rgba(255, 255, 255, 0.45);
+    }
+
+    .login-card .form-input:focus {
+      border-color: var(--saffron);
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .form-input:focus {
+      border-color: var(--saffron);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px;
+      background: var(--saffron);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: 'Baloo 2', cursive;
+      cursor: pointer;
+      transition: background 0.15s;
+      letter-spacing: 0.3px;
+    }
+
+    .btn-primary:hover {
+      background: var(--saffron-dark);
+    }
+
+    .btn-outline {
+      width: 100%;
+      padding: 12px;
+      background: transparent;
+      color: var(--saffron);
+      border: 1.5px solid var(--saffron);
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      font-family: 'Baloo 2', cursive;
+      cursor: pointer;
+      transition: all 0.15s;
+      margin-top: 10px;
+    }
+
+    .btn-outline:hover {
+      background: var(--saffron-light);
+    }
+
+    .login-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 16px 0;
+      color: rgba(255, 255, 255, 0.5);
+      font-size: 12px;
+    }
+
+    .login-divider::before,
+    .login-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .login-switch {
+      text-align: center;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.6);
+      margin-top: 20px;
+    }
+
+    .login-switch a {
+      color: var(--turmeric);
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .login-card .btn-outline {
+      border-color: rgba(255, 255, 255, 0.35);
+      color: #fff;
+    }
+
+    .login-card .btn-outline:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: var(--saffron);
+      color: var(--saffron);
+    }
+
+    /* HERO / DASHBOARD */
+    .hero-banner {
+      background: linear-gradient(135deg, #FF6B00 0%, #F5A623 100%);
+      border-radius: 18px;
+      padding: 28px 32px;
+      color: #fff;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .hero-banner h2 {
+      font-size: 26px;
+      margin-bottom: 6px;
+    }
+
+    .hero-banner p {
+      font-size: 14px;
+      opacity: 0.85;
+    }
+
+    .hero-emoji {
+      font-size: 56px;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 18px;
+      border: 1px solid var(--border);
+    }
+
+    .stat-card .stat-val {
+      font-size: 26px;
+      font-family: 'Baloo 2', cursive;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .stat-card .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .stat-card .stat-icon {
+      font-size: 22px;
+      margin-bottom: 8px;
+    }
+
+    /* MEALS GRID */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .section-header h3 {
+      font-size: 20px;
+      font-family: 'Baloo 2', cursive;
+      font-weight: 700;
+    }
+
+    .meals-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 18px;
+    }
+
+    .meal-card {
+      background: #fff;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s;
+      cursor: pointer;
+    }
+
+    .meal-card:hover {
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+    }
+
+    .meal-img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      background: var(--saffron-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 60px;
+    }
+
+    .meal-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 16px 16px 0 0;
+    }
+
+    .meal-body {
+      padding: 14px;
+    }
+
+    .meal-tags {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .tag-veg {
+      background: var(--leaf-light);
+      color: var(--leaf-dark);
+    }
+
+    .tag-nonveg {
+      background: #FDEAEA;
+      color: #8B0000;
+    }
+
+    .tag-spice {
+      background: #FFF3E8;
+      color: #8B4500;
+    }
+
+    .meal-name {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      font-family: 'Baloo 2', cursive;
+    }
+
+    .meal-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .meal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .meal-price {
+      font-size: 18px;
+      font-family: 'Baloo 2', cursive;
+      font-weight: 800;
+      color: var(--saffron);
+    }
+
+    .meal-price span {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .add-btn {
+      background: var(--saffron);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: 'Nunito', sans-serif;
+      transition: background 0.15s;
+    }
+
+    .add-btn:hover {
+      background: var(--saffron-dark);
+    }
+
+    .add-btn.added {
+      background: var(--leaf);
+    }
+
+    /* FILTER BAR */
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .filter-chip {
+      padding: 7px 16px;
+      border-radius: 20px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      color: var(--text-muted);
+    }
+
+    .filter-chip.active {
+      border-color: var(--saffron);
+      background: var(--saffron-light);
+      color: var(--saffron);
+    }
+
+    /* SUBSCRIPTION PLANS */
+    .plans-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .plan-card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 24px;
+      border: 2px solid var(--border);
+      position: relative;
+      transition: transform 0.2s, box-shadow 0.2s;
+      cursor: pointer;
+    }
+
+    .plan-card:hover {
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+    }
+
+    .plan-card.popular {
+      border-color: var(--saffron);
+    }
+
+    .popular-badge {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--saffron);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 14px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .plan-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .plan-price {
+      font-size: 36px;
+      font-family: 'Baloo 2', cursive;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .plan-price span {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .plan-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin: 8px 0 16px;
+      line-height: 1.5;
+    }
+
+    .plan-features {
+      list-style: none;
+      margin-bottom: 20px;
+    }
+
+    .plan-features li {
+      font-size: 13px;
+      padding: 4px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .plan-features li::before {
+      content: '✓';
+      font-weight: 700;
+      color: var(--leaf);
+    }
+
+    .btn-plan {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 2px solid var(--saffron);
+      background: transparent;
+      color: var(--saffron);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: 'Baloo 2', cursive;
+      transition: all 0.15s;
+    }
+
+    .btn-plan:hover,
+    .plan-card.popular .btn-plan {
+      background: var(--saffron);
+      color: #fff;
+    }
+
+    /* PAYMENT */
+    .payment-layout {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 24px;
+    }
+
+    .payment-methods {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .payment-method-btn {
+      padding: 14px 18px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: left;
+    }
+
+    .payment-method-btn:hover {
+      border-color: var(--saffron);
+    }
+
+    .payment-method-btn.selected {
+      border-color: var(--saffron);
+      background: var(--saffron-light);
+    }
+
+    .pm-icon {
+      font-size: 28px;
+    }
+
+    .pm-label {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .pm-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .order-summary {
+      background: #fff;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      padding: 20px;
+      position: sticky;
+      top: 80px;
+    }
+
+    .order-summary h4 {
+      font-size: 16px;
+      font-family: 'Baloo 2', cursive;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .summary-line.total {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      border-top: 1px solid var(--border);
+      margin-top: 8px;
+      padding-top: 12px;
+    }
+
+    .coupon-row {
+      display: flex;
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .coupon-row input {
+      flex: 1;
+      padding: 9px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: 'Nunito', sans-serif;
+      outline: none;
+    }
+
+    .coupon-row input:focus {
+      border-color: var(--saffron);
+    }
+
+    .coupon-btn {
+      padding: 9px 14px;
+      background: var(--saffron);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* ORDER HISTORY */
+    .order-item {
+      background: #fff;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      padding: 18px;
+      margin-bottom: 12px;
+    }
+
+    .order-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .order-id {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .order-date {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .status-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+      text-transform: uppercase;
+    }
+
+    .status-delivered {
+      background: var(--leaf-light);
+      color: var(--leaf-dark);
+    }
+
+    .status-transit {
+      background: #FFF3E8;
+      color: #8B4500;
+    }
+
+    .status-cancelled {
+      background: #FDEAEA;
+      color: #8B0000;
+    }
+
+    .order-meals {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .order-meal-tag {
+      font-size: 12px;
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 10px;
+    }
+
+    .order-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .order-total {
+      font-size: 16px;
+      font-family: 'Baloo 2', cursive;
+      font-weight: 800;
+      color: var(--saffron);
+    }
+
+    .reorder-btn {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--saffron);
+      background: var(--saffron-light);
+      border: none;
+      padding: 6px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    /* PROFILE */
+    .profile-layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 24px;
+    }
+
+    .profile-card-left {
+      background: #fff;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      padding: 24px;
+      text-align: center;
+    }
+
+    .profile-avatar-big {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: var(--saffron);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      font-weight: 800;
+      color: #fff;
+      margin: 0 auto 14px;
+      font-family: 'Baloo 2', cursive;
+    }
+
+    .profile-name {
+      font-size: 20px;
+      font-family: 'Baloo 2', cursive;
+      font-weight: 700;
+    }
+
+    .profile-email {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .profile-since {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .subscription-status {
+      margin-top: 14px;
+      background: var(--saffron-light);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .sub-plan-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--saffron);
+      font-family: 'Baloo 2', cursive;
+    }
+
+    .sub-expiry {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .info-card {
+      background: #fff;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      padding: 24px;
+      margin-bottom: 16px;
+    }
+
+    .info-card h4 {
+      font-size: 16px;
+      font-family: 'Baloo 2', cursive;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .info-field label {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .info-field input,
+    .info-field select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: 'Nunito', sans-serif;
+      color: var(--text);
+      background: #FFFDF9;
+      outline: none;
+    }
+
+    .info-field input:focus,
+    .info-field select:focus {
+      border-color: var(--saffron);
+    }
+
+    /* SETTINGS */
+    .settings-section {
+      background: #fff;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .settings-section-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .settings-section-header h4 {
+      font-size: 15px;
+      font-family: 'Baloo 2', cursive;
+      font-weight: 700;
+    }
+
+    .settings-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .settings-row:last-child {
+      border-bottom: none;
+    }
+
+    .settings-label {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .settings-sublabel {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      cursor: pointer;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-slider {
+      position: absolute;
+      inset: 0;
+      background: #ddd;
+      border-radius: 24px;
+      transition: 0.2s;
+    }
+
+    .toggle-slider::before {
+      content: '';
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+
+    .toggle-switch input:checked+.toggle-slider {
+      background: var(--saffron);
+    }
+
+    .toggle-switch input:checked+.toggle-slider::before {
+      transform: translateX(20px);
+    }
+
+    /* CART MODAL */
+    .cart-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 200;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .cart-panel {
+      width: 380px;
+      background: #fff;
+      height: 100vh;
+      padding: 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .cart-header h3 {
+      font-size: 20px;
+      font-family: 'Baloo 2', cursive;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 22px;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cart-item-name {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .cart-item-price {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .qty-ctrl {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: none;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+    }
+
+    .qty-btn:hover {
+      border-color: var(--saffron);
+      color: var(--saffron);
+    }
+
+    .qty-num {
+      font-size: 14px;
+      font-weight: 700;
+      min-width: 20px;
+      text-align: center;
+    }
+
+    .cart-empty {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+    }
+
+    .cart-empty span {
+      font-size: 48px;
+      margin-bottom: 12px;
+    }
+
+    .cart-total-section {
+      margin-top: auto;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #1A1209;
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      z-index: 999;
+      animation: slideUp 0.3s ease;
+    }
+
+    @keyframes slideUp {
+      from {
+        transform: translateY(20px);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    /* SUCCESS */
+    .success-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 60vh;
+      text-align: center;
+    }
+
+    .success-icon {
+      font-size: 64px;
+      margin-bottom: 16px;
+    }
+
+    .success-screen h2 {
+      font-size: 28px;
+      font-family: 'Baloo 2', cursive;
+      margin-bottom: 8px;
+    }
+
+    .success-screen p {
+      color: var(--text-muted);
+      font-size: 14px;
+      max-width: 300px;
+    }
+
+    /* ACTIVE SUBSCRIPTION */
+    .active-sub-card {
+      background: linear-gradient(135deg, #2D7A3A, #1B5225);
+      color: #fff;
+      border-radius: 18px;
+      padding: 24px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .active-sub-card h3 {
+      font-size: 18px;
+      font-family: 'Baloo 2', cursive;
+      margin-bottom: 4px;
+    }
+
+    .active-sub-card p {
+      font-size: 13px;
+      opacity: 0.8;
+    }
+
+    .sub-stats {
+      display: flex;
+      gap: 20px;
+      margin-top: 12px;
+    }
+
+    .sub-stat-item {
+      font-size: 13px;
+    }
+
+    .sub-stat-item strong {
+      display: block;
+      font-size: 22px;
+      font-family: 'Baloo 2', cursive;
+    }
+
+    .tab-bar {
+      display: flex;
+      gap: 4px;
+      background: #F5EFE6;
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 8px;
+      border-radius: 9px;
+      border: none;
+      background: none;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-family: 'Nunito', sans-serif;
+    }
+
+    .tab-btn.active {
+      background: #fff;
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    /* ANTI-GRAVITY FLOAT */
+    @keyframes antiGravityFloat {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-10px);
+      }
+    }
+
+    .anti-gravity-float {
+      animation: antiGravityFloat 5s ease-in-out infinite;
+      position: relative;
+    }
+
+    .anti-gravity-float:hover {
+      animation-play-state: paused;
+      transform: scale(1.05);
+    }
+
+    @media (max-width: 900px) {
+      .sidebar {
+        display: none;
+      }
+
+      .main {
+        margin-left: 0;
+      }
+
+      .plans-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .payment-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .profile-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .stats-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useState, useEffect, useCallback } = React;
+
+    // ─── SUPABASE CLIENT ───────────────────────────────────────────────────────────
+    const SUPABASE_URL = "https://eyilkadbqcyarmyopoge.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_0vKMRuPc6aJfQPJzPFptZA_4wSPrfKI";
+
+    const supabase = {
+      async signUp(email, password, name, phone) {
+        const res = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "apikey": SUPABASE_KEY },
+          body: JSON.stringify({ email, password, data: { name, phone } })
+        });
+        const data = await res.json();
+        if (!res.ok || data.error) {
+          throw new Error(data.msg || data.error_description || data.error || "Signup failed");
+        }
+        return data;
+      },
+
+      async signIn(email, password) {
+        const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "apikey": SUPABASE_KEY },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (!res.ok || data.error) {
+          throw new Error(data.error_description || data.error || data.msg || "Login failed");
+        }
+        return data;
+      },
+
+      async upsertProfile(userId, token, name, phone) {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/profiles?id=eq.${userId}`, {
+          method: "PATCH",
+          headers: {
+            "Authorization": `Bearer ${token}`,
+            "apikey": SUPABASE_KEY,
+            "Content-Type": "application/json",
+            "Prefer": "return=representation"
+          },
+          body: JSON.stringify({ phone, name, updated_at: new Date().toISOString() })
+        });
+        return res.json();
+      },
+
+      async signOut(token) {
+        await fetch(`${SUPABASE_URL}/auth/v1/logout`, {
+          method: "POST",
+          headers: { "Authorization": `Bearer ${token}`, "apikey": SUPABASE_KEY }
+        });
+      },
+
+      async query(table, token, filters = "") {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}${filters}`, {
+          headers: { "Authorization": `Bearer ${token}`, "apikey": SUPABASE_KEY, "Content-Type": "application/json" }
+        });
+        if (!res.ok) throw new Error(`Query failed for ${table}`);
+        return res.json();
+      },
+
+      async insert(table, token, data) {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}`, {
+          method: "POST",
+          headers: { "Authorization": `Bearer ${token}`, "apikey": SUPABASE_KEY, "Content-Type": "application/json", "Prefer": "return=representation" },
+          body: JSON.stringify(data)
+        });
+        if (!res.ok) throw new Error(`Insert failed for ${table}`);
+        return res.json();
+      },
+
+      async update(table, token, filters, data) {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${filters}`, {
+          method: "PATCH",
+          headers: { "Authorization": `Bearer ${token}`, "apikey": SUPABASE_KEY, "Content-Type": "application/json", "Prefer": "return=representation" },
+          body: JSON.stringify(data)
+        });
+        if (!res.ok) throw new Error(`Update failed for ${table}`);
+        return res.json();
+      }
+    };
+
+    // ─── MOCK DATA ─────────────────────────────────────────────────────────────────
+    const MEALS = [
+      {
+        id: 1,
+        name: "Dal Makhani Thali",
+        price: 150,
+        meal_type: "veg",
+        category: "thali",
+        description: "Creamy black lentils with rice, roti, and salad.",
+        spice_level: "Mild",
+        emoji: "🍛",
+        rating: 4.8,
+        calories: 650,
+        image_url: "https://images.pexels.com/photos/12737916/pexels-photo-12737916.jpeg"
+      },
+      {
+        id: 2,
+        name: "Butter Chicken Thali",
+        price: 220,
+        meal_type: "nonveg",
+        category: "thali",
+        description: "Classic butter chicken with naan and jeera rice.",
+        spice_level: "Medium",
+        emoji: "🍗",
+        rating: 4.9,
+        calories: 850,
+        image_url: "https://images.pexels.com/photos/9609844/pexels-photo-9609844.jpeg"
+      },
+      {
+        id: 3,
+        name: "Chole Bhature",
+        price: 120,
+        meal_type: "veg",
+        category: "punjabi",
+        description: "Spicy chickpeas with fluffy deep-fried bread.",
+        spice_level: "High",
+        emoji: "🫓",
+        rating: 4.7,
+        calories: 700,
+        image_url: "https://images.pexels.com/photos/4149256/pexels-photo-4149256.jpeg"
+      },
+      {
+        id: 4,
+        name: "Chicken Biryani",
+        price: 200,
+        meal_type: "nonveg",
+        category: "rice",
+        description: "Aromatic basmati rice cooked with marinated chicken.",
+        spice_level: "Medium",
+        emoji: "🍚",
+        rating: 4.8,
+        calories: 750,
+        image_url: "https://images.pexels.com/photos/28674660/pexels-photo-28674660.jpeg"
+      },
+      {
+        id: 5,
+        name: "Mutton Rogan Josh",
+        price: 280,
+        meal_type: "nonveg",
+        category: "punjabi",
+        description: "Tender mutton curry slow-cooked with Kashmiri spices.",
+        spice_level: "High",
+        emoji: "🍲",
+        rating: 4.9,
+        calories: 820,
+        image_url: "https://images.pexels.com/photos/9609846/pexels-photo-9609846.jpeg"
+      },
+      {
+        id: 6,
+        name: "Rajma Chawal",
+        price: 130,
+        meal_type: "veg",
+        category: "rice",
+        description: "Comforting red kidney bean curry served over steamed rice.",
+        spice_level: "Mild",
+        emoji: "🍛",
+        rating: 4.6,
+        calories: 600,
+        image_url: "https://images.pexels.com/photos/12737912/pexels-photo-12737912.jpeg"
+      },
+      {
+        id: 7,
+        name: "Paneer Butter Masala",
+        price: 180,
+        meal_type: "veg",
+        category: "punjabi",
+        description: "Rich cottage cheese curry in tomato and butter gravy.",
+        spice_level: "Medium",
+        emoji: "🥘",
+        rating: 4.8,
+        calories: 720,
+        image_url: "https://images.pexels.com/photos/33430559/pexels-photo-33430559.jpeg"
+      },
+      {
+        id: 8,
+        name: "Aloo Paratha",
+        price: 90,
+        meal_type: "veg",
+        category: "punjabi",
+        description: "Whole wheat flatbread stuffed with spiced potatoes. Served with curd.",
+        spice_level: "Mild",
+        emoji: "🫓",
+        rating: 4.5,
+        calories: 550,
+        image_url: "https://images.pexels.com/photos/33428723/pexels-photo-33428723.jpeg"
+      },
+      {
+        id: 9,
+        name: "Egg Curry Thali",
+        price: 140,
+        meal_type: "nonveg",
+        category: "thali",
+        description: "Spicy egg curry served with rice and chapati.",
+        spice_level: "Medium",
+        emoji: "🥚",
+        rating: 4.4,
+        calories: 620,
+        image_url: "https://images.pexels.com/photos/35267285/pexels-photo-35267285.jpeg"
+      },
+      {
+        id: 10,
+        name: "Veg Biryani",
+        price: 160,
+        meal_type: "veg",
+        category: "rice",
+        description: "Fragrant rice dish cooked with mixed vegetables and spices.",
+        spice_level: "Medium",
+        emoji: "🍚",
+        rating: 4.6,
+        calories: 680,
+        image_url: "https://images.pexels.com/photos/9609848/pexels-photo-9609848.jpeg"
+      },
+      {
+        id: 11,
+        name: "Pav Bhaji",
+        price: 110,
+        meal_type: "veg",
+        category: "street",
+        description: "Spicy mixed vegetable mash served with butter-toasted bread rolls.",
+        spice_level: "Medium",
+        emoji: "🍔",
+        rating: 4.7,
+        calories: 580,
+        image_url: "https://images.pexels.com/photos/7625089/pexels-photo-7625089.jpeg"
+      },
+      {
+        id: 12,
+        name: "Fish Curry Thali",
+        price: 250,
+        meal_type: "nonveg",
+        category: "thali",
+        description: "Traditional coastal fish curry served with steamed rice.",
+        spice_level: "High",
+        emoji: "🐟",
+        rating: 4.8,
+        calories: 700,
+        image_url: "https://images.pexels.com/photos/10050659/pexels-photo-10050659.jpeg"
+      }
+    ];
+
+    const PLANS = [];
+
+    const ORDERS = [];
+
+    // ─── ICON COMPONENTS ───────────────────────────────────────────────────────────
+    const Icon = ({ d }) => (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d={d} />
+      </svg>
+    );
+    const icons = {
+      home: "M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z M9 22V12h6v10",
+      meals: "M3 6h18M3 12h18M3 18h18",
+      plans: "M12 2a10 10 0 100 20A10 10 0 0012 2zm0 6v4l3 3",
+      pay: "M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z",
+      history: "M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z",
+      profile: "M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2 M12 3a4 4 0 110 8 4 4 0 010-8z",
+      settings: "M12 15a3 3 0 100-6 3 3 0 000 6z M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z",
+      logout: "M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4 M16 17l5-5-5-5 M21 12H9",
+      cart: "M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z M3 6h18 M16 10a4 4 0 01-8 0",
+    };
+
+    // ─── SIDEBAR ───────────────────────────────────────────────────────────────────
+    function Sidebar({ page, setPage, dietFilter, setDietFilter, onLogout, user }) {
+      const navItems = [
+        { id: "dashboard", label: "Dashboard", icon: "home" },
+        { id: "meals", label: "Browse Meals", icon: "meals" },
+        { id: "plans", label: "Subscriptions", icon: "plans" },
+        { id: "payment", label: "Payment", icon: "pay" },
+        { id: "history", label: "Order History", icon: "history" },
+        { id: "profile", label: "My Profile", icon: "profile" },
+        { id: "settings", label: "Settings", icon: "settings" },
+      ];
+      return (
+        <aside className="sidebar">
+          <div className="sidebar-logo">
+            <h2>🍱 MealMart</h2>
+            <span>Smart Tiffin Delivery</span>
+          </div>
+          <nav className="sidebar-nav">
+            <div className="nav-section-label">Menu</div>
+            {navItems.map(item => (
+              <button key={item.id} className={`nav-item${page === item.id ? " active" : ""}`} onClick={() => setPage(item.id)}>
+                <Icon d={icons[item.icon]} />
+                {item.label}
+              </button>
+            ))}
+            <div className="nav-section-label" style={{ marginTop: 12 }}>Account</div>
+            <button className="nav-item" onClick={onLogout}>
+              <Icon d={icons.logout} />
+              Sign Out
+            </button>
+          </nav>
+          <div className="veg-toggle-wrap">
+            <div className="veg-toggle-label">Diet Preference</div>
+            <div className="toggle-row">
+              <button className={`toggle-btn${dietFilter === "veg" ? " active-veg" : ""}`} onClick={() => setDietFilter("veg")}>🥦 Veg</button>
+              <button className={`toggle-btn${dietFilter === "all" ? " active-veg" : ""}`} onClick={() => setDietFilter("all")} style={dietFilter === "all" ? { background: "#555", color: "#fff" } : {}}>All</button>
+              <button className={`toggle-btn${dietFilter === "nonveg" ? " active-nonveg" : ""}`} onClick={() => setDietFilter("nonveg")}>🍖 Non-veg</button>
+            </div>
+          </div>
+        </aside>
+      );
+    }
+
+    // ─── DASHBOARD ─────────────────────────────────────────────────────────────────
+    function Dashboard({ user, setPage, meals = [], orders = [] }) {
+      const name = user?.user?.user_metadata?.name || user?.user?.email?.split("@")[0] || "Friend";
+      const totalSpent = orders.reduce((s, o) => s + (o.total_amount || 0), 0);
+      return (
+        <div className="page">
+          <div className="hero-banner">
+            <div>
+              <h2>Namaste, {name}! 🙏</h2>
+              <p>Your tiffin is on its way. Enjoy your meal!</p>
+              <div style={{ display: "flex", gap: 10, marginTop: 16 }}>
+                <button className="btn-primary" style={{ width: "auto", padding: "10px 22px", fontSize: 13 }} onClick={() => setPage("meals")}>Browse Today's Menu</button>
+                <button style={{ background: "rgba(255,255,255,0.2)", border: "1px solid rgba(255,255,255,0.4)", borderRadius: 10, padding: "10px 18px", color: "#fff", cursor: "pointer", fontSize: 13, fontWeight: 600 }} onClick={() => setPage("plans")}>View Plans</button>
+              </div>
+            </div>
+            <div className="hero-emoji">🍱</div>
+          </div>
+
+          <div className="active-sub-card">
+            <div>
+              <h3>Standard Plan Active ✓</h3>
+              <p>2 meals/day — Lunch & Dinner</p>
+              <div className="sub-stats">
+                <div className="sub-stat-item"><strong>14</strong>Days Left</div>
+                <div className="sub-stat-item"><strong>42</strong>Meals Left</div>
+                <div className="sub-stat-item"><strong>4.8⭐</strong>Your Rating</div>
+              </div>
+            </div>
+            <div style={{ textAlign: "center" }}>
+              <div style={{ fontSize: 48 }}>🟢</div>
+              <div style={{ fontSize: 12, opacity: 0.8, marginTop: 4 }}>Delivery: 12:30 PM</div>
+            </div>
+          </div>
+
+          <div className="stats-row">
+            <div className="stat-card"><div className="stat-icon">📦</div><div className="stat-val">{orders.length}</div><div className="stat-label">Total Orders</div></div>
+            <div className="stat-card"><div className="stat-icon">💰</div><div className="stat-val">₹{totalSpent}</div><div className="stat-label">Total Spent</div></div>
+            <div className="stat-card"><div className="stat-icon">⭐</div><div className="stat-val">4.8</div><div className="stat-label">Avg Rating</div></div>
+            <div className="stat-card"><div className="stat-icon">🔥</div><div className="stat-val">23</div><div className="stat-label">Day Streak</div></div>
+          </div>
+
+          <div className="section-header"><h3>Today's Specials 🌟</h3><button style={{ fontSize: 13, color: "var(--saffron)", background: "none", border: "none", cursor: "pointer", fontWeight: 700 }} onClick={() => setPage("meals")}>View all →</button></div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 14 }}>
+            {meals.slice(0, 4).map(m => (
+              <div key={m.id} style={{ background: "#fff", borderRadius: 12, border: "1px solid var(--border)", padding: 14, display: "flex", alignItems: "center", gap: 12 }}>
+                {m.image_url ? (
+                  <img src={m.image_url} alt={m.name} style={{ width: 48, height: 48, borderRadius: "50%", objectFit: "cover" }} />
+                ) : (
+                  <span style={{ fontSize: 36 }}>{m.emoji}</span>
+                )}
+                <div><div style={{ fontWeight: 700, fontSize: 14, fontFamily: "'Baloo 2'" }}>{m.name}</div><div style={{ fontSize: 12, color: "var(--text-muted)" }}>{m.spice_level} • ₹{m.price}</div></div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    // ─── MEALS PAGE ────────────────────────────────────────────────────────────────
+    function MealsPage({ dietFilter, cart, setCart, showToast, meals = [] }) {
+      const [category, setCategory] = useState("all");
+      const categories = ["all", "thali", "rice", "punjabi", "street"];
+
+      const filtered = meals.filter(m => {
+        if (dietFilter !== "all" && m.meal_type !== dietFilter) return false;
+        if (category !== "all" && m.category !== category) return false;
+        return true;
+      });
+
+      const addToCart = (meal) => {
+        setCart(prev => {
+          const ex = prev.find(i => i.id === meal.id);
+          if (ex) return prev.map(i => i.id === meal.id ? { ...i, qty: i.qty + 1 } : i);
+          return [...prev, { ...meal, qty: 1 }];
+        });
+        showToast(`${meal.name} added to cart 🛒`);
+      };
+
+      const inCart = (id) => cart.some(i => i.id === id);
+
+      return (
+        <div className="page">
+          <div className="section-header"><h3>Today's Menu 🍽️</h3><span style={{ fontSize: 13, color: "var(--text-muted)" }}>{filtered.length} items</span></div>
+          <div className="filter-bar">
+            {categories.map(c => (
+              <button key={c} className={`filter-chip${category === c ? " active" : ""}`} onClick={() => setCategory(c)}>
+                {c === "all" ? "🍽️ All" : c === "thali" ? "🥗 Thali" : c === "rice" ? "🍚 Rice" : c === "punjabi" ? "🫓 Punjabi" : "🌮 Street"}
+              </button>
+            ))}
+          </div>
+          <div className="meals-grid">
+            {filtered.map(meal => (
+              <div key={meal.id} className="meal-card anti-gravity-float">
+                <div className="meal-img">{meal.image_url ? <img src={meal.image_url} alt={meal.name} /> : meal.emoji}</div>
+                <div className="meal-body">
+                  <div className="meal-tags">
+                    <span className={`tag tag-${meal.meal_type}`}>{meal.meal_type === "veg" ? "🟢 Veg" : "🔴 Non-Veg"}</span>
+                    <span className="tag tag-spice">🌶 {meal.spice_level}</span>
+                  </div>
+                  <div className="meal-name">{meal.name}</div>
+                  <div className="meal-desc">{meal.description}</div>
+                  <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 10 }}>⭐ {meal.rating} • 🔥 {meal.calories} cal</div>
+                  <div className="meal-footer">
+                    <div className="meal-price">₹{meal.price}<span>/meal</span></div>
+                    <button className={`add-btn${inCart(meal.id) ? " added" : ""}`} onClick={() => addToCart(meal)}>
+                      {inCart(meal.id) ? "✓ Added" : "+ Add"}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    // ─── PLANS PAGE ────────────────────────────────────────────────────────────────
+    function PlansPage({ setPage, showToast, plans = [], user, token }) {
+      const [selected, setSelected] = useState(null);
+      return (
+        <div className="page">
+          <div className="section-header"><h3>Choose Your Plan 📋</h3></div>
+          <p style={{ color: "var(--text-muted)", fontSize: 14, marginBottom: 24 }}>All plans include free delivery and easy pause/cancel anytime.</p>
+          <div className="plans-grid">
+            {plans.map(plan => (
+              <div key={plan.id} className={`plan-card anti-gravity-float${plan.is_popular ? " popular" : ""}`} onClick={() => setSelected(plan.id)}>
+                {plan.is_popular && <div className="popular-badge">Most Popular</div>}
+                <div className="plan-name">{plan.name}</div>
+                <div className="plan-price">₹{plan.price}<span>/month</span></div>
+                <div className="plan-desc">{plan.description}</div>
+                <ul className="plan-features">
+                  {(plan.features || []).map((f, i) => <li key={i}>{f}</li>)}
+                </ul>
+                <button className="btn-plan" onClick={(e) => {
+                  e.stopPropagation(); setSelected(plan.id);
+                  supabase.insert("subscriptions", token, { user_id: user.user.id, plan_id: plan.id, end_date: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString() })
+                    .then(() => { showToast(`${plan.name} subscribed successfully!`); setPage("dashboard"); })
+                    .catch(err => showToast(`Error: ${err.message}`));
+                }}>
+                  {selected === plan.id ? "✓ Selected" : "Get Started"}
+                </button>
+              </div>
+            ))}
+          </div>
+          <div style={{ background: "#fff", borderRadius: 14, border: "1px solid var(--border)", padding: 20, marginTop: 24 }}>
+            <h4 style={{ fontFamily: "'Baloo 2'", fontSize: 16, marginBottom: 12 }}>🛡️ Our Guarantee</h4>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 14 }}>
+              {["7-day Free Trial", "Pause Anytime", "Money-back Guarantee"].map(g => (
+                <div key={g} style={{ textAlign: "center", padding: 14, background: "var(--cream)", borderRadius: 10 }}>
+                  <div style={{ fontSize: 24, marginBottom: 6 }}>{g.includes("Trial") ? "🎁" : g.includes("Pause") ? "⏸️" : "💯"}</div>
+                  <div style={{ fontSize: 13, fontWeight: 700 }}>{g}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ─── PAYMENT PAGE ──────────────────────────────────────────────────────────────
+    function PaymentPage({ cart, setCart, showToast, setPage, user, token, refreshOrders }) {
+      const [method, setMethod] = useState("upi");
+      const [coupon, setCoupon] = useState("");
+      const [discount, setDiscount] = useState(0);
+      const [paid, setPaid] = useState(false);
+      const [loading, setLoading] = useState(false);
+
+      const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const delivery = subtotal > 0 ? 0 : 0;
+      const total = subtotal - discount + delivery;
+
+      const applyCoupon = () => {
+        if (coupon.toUpperCase() === "MEAL20") { setDiscount(Math.round(subtotal * 0.2)); showToast("20% discount applied! 🎉"); }
+        else if (coupon.toUpperCase() === "FIRST50") { setDiscount(50); showToast("₹50 off applied!"); }
+        else showToast("Invalid coupon code");
+      };
+
+      const handlePay = async () => {
+        if (subtotal === 0) { showToast("Add items to cart first!"); return; }
+        setLoading(true);
+
+
+        try {
+          const orderRes = await supabase.insert("orders", token, { user_id: user.user.id, total_amount: total, discount_amount: discount, payment_method: method, status: "confirmed", delivery_address: {} });
+          const order = orderRes[0];
+          for (const item of cart) { await supabase.insert("order_items", token, { order_id: order.id, meal_id: item.id, meal_name: item.name, quantity: item.qty, unit_price: item.price, total_price: item.price * item.qty }); }
+          await supabase.insert("payments", token, { user_id: user.user.id, order_id: order.id, amount: total, method: method, status: "success" });
+          setLoading(false); setPaid(true); setCart([]); if (refreshOrders) refreshOrders();
+        } catch (err) { setLoading(false); showToast("Payment failed: " + err.message); }
+      };
+
+      const methods = [
+        { id: "upi", icon: "📱", label: "UPI / GPay / PhonePe", sub: "Instant • No charges" },
+        { id: "card", icon: "💳", label: "Credit / Debit Card", sub: "Visa, Mastercard, RuPay" },
+        { id: "netbanking", icon: "🏦", label: "Net Banking", sub: "All major banks" },
+        { id: "wallet", icon: "👛", label: "Paytm / Amazon Pay", sub: "Use your wallet balance" },
+        { id: "cod", icon: "💵", label: "Cash on Delivery", sub: "Pay when delivered" },
+      ];
+
+      if (paid) return (
+        <div className="page"><div className="success-screen">
+          <div className="success-icon">✅</div>
+          <h2>Payment Successful!</h2>
+          <p style={{ marginBottom: 20 }}>Your tiffin order is confirmed. Estimated delivery: 12:30 PM</p>
+          <div style={{ background: "var(--leaf-light)", borderRadius: 14, padding: 20, marginBottom: 20, width: "100%", maxWidth: 300 }}>
+            <div style={{ fontSize: 13, color: "var(--leaf-dark)", fontWeight: 700 }}>Order ID: ORD-2025-00{Date.now().toString().slice(-4)}</div>
+            <div style={{ fontSize: 13, color: "var(--text-muted)", marginTop: 4 }}>Amount paid: ₹{total}</div>
+          </div>
+          <button className="btn-primary" style={{ width: "auto", padding: "12px 28px" }} onClick={() => setPage("history")}>View Order →</button>
+        </div></div>
+      );
+
+      return (
+        <div className="page">
+          <div className="section-header"><h3>Payment 💳</h3></div>
+          <div className="payment-layout">
+            <div>
+              <h4 style={{ fontFamily: "'Baloo 2'", fontSize: 16, marginBottom: 14 }}>Payment Method</h4>
+              <div className="payment-methods">
+                {methods.map(m => (
+                  <div key={m.id} className={`payment-method-btn${method === m.id ? " selected" : ""}`} onClick={() => setMethod(m.id)}>
+                    <div style={{ width: 20, height: 20, border: `2px solid ${method === m.id ? "var(--saffron)" : "var(--border)"}`, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                      {method === m.id && <div style={{ width: 10, height: 10, borderRadius: "50%", background: "var(--saffron)" }} />}
+                    </div>
+                    <span className="pm-icon">{m.icon}</span>
+                    <div><div className="pm-label">{m.label}</div><div className="pm-sub">{m.sub}</div></div>
+                  </div>
+                ))}
+              </div>
+              {method === "upi" && (
+                <div style={{ background: "var(--cream)", borderRadius: 12, padding: 16, border: "1px solid var(--border)" }}>
+                  <label style={{ fontSize: 12, fontWeight: 700, color: "var(--text-muted)", display: "block", marginBottom: 8 }}>UPI ID</label>
+                  <input className="form-input" placeholder="yourname@upi" style={{ marginBottom: 10 }} />
+                  <div style={{ display: "flex", gap: 10, marginTop: 8 }}>
+                    {["GPay", "PhonePe", "Paytm", "BHIM"].map(app => (
+                      <div key={app} style={{ flex: 1, textAlign: "center", padding: "8px 4px", background: "#fff", borderRadius: 8, border: "1px solid var(--border)", fontSize: 11, fontWeight: 700, cursor: "pointer" }}>{app}</div>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {method === "card" && (
+                <div style={{ background: "var(--cream)", borderRadius: 12, padding: 16, border: "1px solid var(--border)" }}>
+                  <div className="form-group"><label>Card Number</label><input className="form-input" placeholder="1234 5678 9012 3456" maxLength={19} /></div>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+                    <div className="form-group"><label>Expiry</label><input className="form-input" placeholder="MM/YY" /></div>
+                    <div className="form-group"><label>CVV</label><input className="form-input" placeholder="•••" type="password" maxLength={3} /></div>
+                  </div>
+                  <div className="form-group"><label>Name on Card</label><input className="form-input" placeholder="Full name" /></div>
+                </div>
+              )}
+            </div>
+            <div>
+              <div className="order-summary">
+                <h4>Order Summary</h4>
+                {cart.length === 0 ? <div style={{ textAlign: "center", padding: 20, color: "var(--text-muted)", fontSize: 13 }}>Your cart is empty</div> : (
+                  cart.map(item => (
+                    <div className="summary-line" key={item.id}>
+                      <span>{item.emoji} {item.name} ×{item.qty}</span>
+                      <span>₹{item.price * item.qty}</span>
+                    </div>
+                  ))
+                )}
+                <div className="coupon-row">
+                  <input value={coupon} onChange={e => setCoupon(e.target.value)} placeholder="Coupon code (MEAL20)" />
+                  <button className="coupon-btn" onClick={applyCoupon}>Apply</button>
+                </div>
+                <div className="summary-line"><span>Subtotal</span><span>₹{subtotal}</span></div>
+                <div className="summary-line"><span>Delivery</span><span style={{ color: "var(--leaf)" }}>FREE</span></div>
+                {discount > 0 && <div className="summary-line"><span>Discount</span><span style={{ color: "var(--leaf)" }}>-₹{discount}</span></div>}
+                <div className="summary-line total"><span>Total</span><span>₹{total}</span></div>
+                <button className="btn-primary" style={{ marginTop: 16 }} onClick={handlePay} disabled={loading}>
+                  {loading ? "Processing..." : `Pay ₹${total} Securely 🔒`}
+                </button>
+                <div style={{ textAlign: "center", fontSize: 11, color: "var(--text-muted)", marginTop: 10 }}>🔐 256-bit SSL encrypted payment</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ─── ORDER HISTORY ─────────────────────────────────────────────────────────────
+    function OrderHistory({ showToast, orders = [] }) {
+      const [tab, setTab] = useState("all");
+      const filtered = tab === "all" ? orders : orders.filter(o => o.status === tab);
+      return (
+        <div className="page">
+          <div className="section-header"><h3>Order History 📦</h3><span style={{ fontSize: 13, color: "var(--text-muted)" }}>{orders.length} orders</span></div>
+          <div className="tab-bar">
+            {["all", "delivered", "transit", "cancelled"].map(t => (
+              <button key={t} className={`tab-btn${tab === t ? " active" : ""}`} onClick={() => setTab(t)}>
+                {t === "all" ? "All Orders" : t === "delivered" ? "✅ Delivered" : t === "transit" ? "🚚 In Transit" : "❌ Cancelled"}
+              </button>
+            ))}
+          </div>
+          {filtered.map(order => (
+            <div key={order.id} className="order-item">
+              <div className="order-header">
+                <div><div style={{ fontFamily: "'Baloo 2'", fontWeight: 700, fontSize: 15 }}>{order.id}</div><div className="order-date">{new Date(order.created_at).toLocaleDateString()}</div></div>
+                <span className={`status-badge status-${order.status}`}>
+                  {order.status === "delivered" ? "✅ Delivered" : order.status === "transit" ? "🚚 In Transit" : "❌ Cancelled"}
+                </span>
+              </div>
+              <div className="order-meals">
+                {(order.order_items || []).map((m, i) => <span key={i} className="order-meal-tag">{m.meal_name || m}</span>)}
+              </div>
+              <div className="order-footer">
+                <div className="order-total">₹{order.total_amount}</div>
+                <div style={{ display: "flex", gap: 8 }}>
+                  {order.status === "delivered" && <button className="reorder-btn" onClick={() => showToast("Items added to cart!")}>🔄 Reorder</button>}
+                  <button style={{ fontSize: 12, fontWeight: 700, color: "var(--text-muted)", background: "var(--cream)", border: "1px solid var(--border)", padding: "6px 14px", borderRadius: 8, cursor: "pointer" }}>View Details</button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      );
+    }
+
+    // ─── PROFILE PAGE ──────────────────────────────────────────────────────────────
+    function ProfilePage({ user, token, showToast, profile }) {
+      const name = profile?.name || user?.user?.user_metadata?.name || "User";
+      const [form, setForm] = useState({ name: name, phone: profile?.phone || "", line1: "", city: "", state: "", pincode: "" });
+      const email = profile?.email || user?.user?.email || "";
+      const initials = name.split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2);
+
+      const handleSave = async () => {
+        try { await supabase.update("profiles", token, `id=eq.${user.user.id}`, { name: form.name, phone: form.phone }); } catch (e) { showToast(e.message); }
+
+      };
+
+      return (
+        <div className="page">
+          <div className="section-header"><h3>My Profile 👤</h3></div>
+          <div className="profile-layout">
+            <div>
+              <div className="profile-card-left">
+                <div className="profile-avatar-big">{initials}</div>
+                <div className="profile-name">{name}</div>
+                <div className="profile-email">{email}</div>
+                <div className="profile-since">Member since May 2024 🌟</div>
+                <div className="subscription-status">
+                  <div className="sub-plan-name">📋 Standard Plan</div>
+                  <div className="sub-expiry">Expires: 30 May 2025</div>
+                </div>
+                <div style={{ marginTop: 14, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                  <div style={{ background: "var(--cream)", borderRadius: 8, padding: 10, textAlign: "center" }}>
+                    <div style={{ fontFamily: "'Baloo 2'", fontWeight: 800, fontSize: 20 }}>127</div>
+                    <div style={{ fontSize: 11, color: "var(--text-muted)" }}>Orders</div>
+                  </div>
+                  <div style={{ background: "var(--cream)", borderRadius: 8, padding: 10, textAlign: "center" }}>
+                    <div style={{ fontFamily: "'Baloo 2'", fontWeight: 800, fontSize: 20 }}>4.8⭐</div>
+                    <div style={{ fontSize: 11, color: "var(--text-muted)" }}>Rating</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div className="info-card">
+                <h4>Personal Information</h4>
+                <div className="info-grid">
+                  <div className="info-field"><label>Full Name</label><input value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} className="form-input" /></div>
+                  <div className="info-field"><label>Email</label><input defaultValue={email} className="form-input" /></div>
+                  <div className="info-field"><label>Phone</label><input value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} className="form-input" /></div>
+                  <div className="info-field"><label>Date of Birth</label><input type="date" defaultValue="1995-08-15" className="form-input" /></div>
+                </div>
+              </div>
+              <div className="info-card">
+                <h4>Delivery Address 📍</h4>
+                <div className="form-group"><label>Address Line 1</label><input className="form-input" defaultValue="42, MG Road, Koramangala" /></div>
+                <div className="form-group"><label>Address Line 2</label><input className="form-input" defaultValue="Near Starbucks, 5th Block" /></div>
+                <div className="info-grid">
+                  <div className="info-field"><label>City</label><input className="form-input" defaultValue="Bengaluru" /></div>
+                  <div className="info-field"><label>Pincode</label><input className="form-input" defaultValue="560034" /></div>
+                  <div className="info-field"><label>State</label><select className="form-input"><option>Karnataka</option><option>Maharashtra</option><option>Delhi</option></select></div>
+                  <div className="info-field"><label>Delivery Time</label><select className="form-input"><option>12:00 PM - 1:00 PM</option><option>7:00 PM - 8:00 PM</option><option>Both</option></select></div>
+                </div>
+                <button className="btn-primary" style={{ marginTop: 16 }} onClick={handleSave}>Save Changes</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ─── SETTINGS PAGE ─────────────────────────────────────────────────────────────
+    function SettingsPage({ dietFilter, setDietFilter, showToast, token }) {
+      const [notifs, setNotifs] = useState({ delivery: true, offers: true, reminders: false });
+      const [settings, setSettings] = useState({ autoRenew: true, skipWeekends: false, allergies: false });
+
+      const Toggle = ({ value, onChange }) => (
+        <label className="toggle-switch">
+          <input type="checkbox" checked={value} onChange={e => onChange(e.target.checked)} />
+          <span className="toggle-slider" />
+        </label>
+      );
+
+      return (
+        <div className="page">
+          <div className="section-header"><h3>Settings ⚙️</h3></div>
+
+          <div className="settings-section">
+            <div className="settings-section-header"><h4>🛠️ Database Testing</h4></div>
+            <div style={{ padding: "16px 20px" }}>
+              <button className="btn-primary" onClick={async () => {
+                try {
+                  await supabase.insert("meals", token, { name: "Test Meal", price: 99, meal_type: "veg", category: "thali", description: "Test description" });
+                  showToast("Success! Inserted dummy meal to Supabase ✅");
+                } catch (e) { showToast("Error: " + e.message); }
+              }}>Test Supabase Connection</button>
+            </div>
+          </div>
+          <div className="settings-section">
+            <div className="settings-section-header"><h4>🥗 Diet Preference</h4></div>
+            <div style={{ padding: "16px 20px" }}>
+              <p style={{ fontSize: 13, color: "var(--text-muted)", marginBottom: 14 }}>Choose your default diet filter for browsing meals</p>
+              <div style={{ display: "flex", gap: 10 }}>
+                {[["veg", "🥦 Vegetarian Only"], ["nonveg", "🍖 Non-Veg Only"], ["all", "🍽️ Show All"]].map(([val, label]) => (
+                  <button key={val} onClick={() => { setDietFilter(val); showToast(`Diet set to ${label}!`); }}
+                    style={{
+                      padding: "9px 18px", borderRadius: 10, border: `2px solid ${dietFilter === val ? "var(--saffron)" : "var(--border)"}`,
+                      background: dietFilter === val ? "var(--saffron-light)" : "#fff", color: dietFilter === val ? "var(--saffron)" : "var(--text-muted)",
+                      fontSize: 13, fontWeight: 700, cursor: "pointer"
+                    }}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="settings-section">
+            <div className="settings-section-header"><h4>🔔 Notifications</h4></div>
+            <div className="settings-row">
+              <div><div className="settings-label">Delivery Alerts</div><div className="settings-sublabel">Get notified when tiffin is on the way</div></div>
+              <Toggle value={notifs.delivery} onChange={v => setNotifs({ ...notifs, delivery: v })} />
+            </div>
+            <div className="settings-row">
+              <div><div className="settings-label">Offers & Deals</div><div className="settings-sublabel">Special discounts and promo codes</div></div>
+              <Toggle value={notifs.offers} onChange={v => setNotifs({ ...notifs, offers: v })} />
+            </div>
+            <div className="settings-row">
+              <div><div className="settings-label">Meal Reminders</div><div className="settings-sublabel">Remind to rate your meal</div></div>
+              <Toggle value={notifs.reminders} onChange={v => setNotifs({ ...notifs, reminders: v })} />
+            </div>
+          </div>
+
+          <div className="settings-section">
+            <div className="settings-section-header"><h4>📦 Subscription Settings</h4></div>
+            <div className="settings-row">
+              <div><div className="settings-label">Auto Renew</div><div className="settings-sublabel">Automatically renew your subscription</div></div>
+              <Toggle value={settings.autoRenew} onChange={v => setSettings({ ...settings, autoRenew: v })} />
+            </div>
+            <div className="settings-row">
+              <div><div className="settings-label">Skip Weekends</div><div className="settings-sublabel">Pause delivery on Saturday & Sunday</div></div>
+              <Toggle value={settings.skipWeekends} onChange={v => setSettings({ ...settings, skipWeekends: v })} />
+            </div>
+            <div className="settings-row">
+              <div><div className="settings-label">Allergy Alerts</div><div className="settings-sublabel">Warn about common allergens in meals</div></div>
+              <Toggle value={settings.allergies} onChange={v => setSettings({ ...settings, allergies: v })} />
+            </div>
+          </div>
+
+          <div className="settings-section">
+            <div className="settings-section-header"><h4>🔐 Account & Security</h4></div>
+            <div className="settings-row"><div><div className="settings-label">Change Password</div></div><button style={{ fontSize: 13, color: "var(--saffron)", background: "none", border: "none", cursor: "pointer", fontWeight: 700 }}>Update →</button></div>
+            <div className="settings-row"><div><div className="settings-label">Linked UPI IDs</div><div className="settings-sublabel">2 UPI IDs saved</div></div><button style={{ fontSize: 13, color: "var(--saffron)", background: "none", border: "none", cursor: "pointer", fontWeight: 700 }}>Manage →</button></div>
+            <div className="settings-row"><div><div className="settings-label">Download My Data</div></div><button style={{ fontSize: 13, color: "var(--saffron)", background: "none", border: "none", cursor: "pointer", fontWeight: 700 }}>Export →</button></div>
+            <div className="settings-row"><div><div className="settings-label" style={{ color: "var(--nonveg)" }}>Delete Account</div></div><button style={{ fontSize: 13, color: "var(--nonveg)", background: "none", border: "none", cursor: "pointer", fontWeight: 700 }}>Delete →</button></div>
+          </div>
+        </div>
+      );
+    }
+
+    // ─── LOGIN / SIGNUP ────────────────────────────────────────────────────────────
+    function LoginPage({ onLogin }) {
+      const [isLogin, setIsLogin] = useState(true);
+      const [form, setForm] = useState({ name: "", email: "", phone: "", password: "" });
+      const [loading, setLoading] = useState(false);
+      const [error, setError] = useState("");
+
+      const handleSubmit = async () => {
+        setError("");
+        if (!form.email || !form.password) { setError("Please fill all fields"); return; }
+        if (!isLogin && !form.name) { setError("Please enter your name"); return; }
+        setLoading(true);
+        try {
+          if (isLogin) {
+            const data = await supabase.signIn(form.email, form.password);
+            onLogin(data);
+          } else {
+            const data = await supabase.signUp(form.email, form.password, form.name, form.phone);
+            if (data.access_token) {
+              if (form.phone) {
+                await supabase.upsertProfile(data.user.id, data.access_token, form.name, form.phone);
+              }
+              onLogin(data);
+            } else {
+              setError("Account created! Please check your email to confirm before signing in.");
+            }
+          }
+        } catch (err) {
+          setError(err.message || "Something went wrong. Try again.");
+        } finally {
+          setLoading(false);
+        }
+      };
+
+      return (
+        <div className="login-outer">
+          <div className="login-card">
+            <div className="login-logo">
+              <img src="meal_mart_logo.png" alt="MealMart Logo" />
+              <h1>MealMart</h1>
+              <p>Ghar jaisa khana, roz doorstep pe</p>
+            </div>
+            {!isLogin && (
+              <div className="form-group">
+                <label>Full Name</label>
+                <input className="form-input" placeholder="Rahul Sharma" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} />
+              </div>
+            )}
+            <div className="form-group">
+              <label>Email Address</label>
+              <input className="form-input" type="email" placeholder="you@example.com" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} />
+            </div>
+            {!isLogin && (
+              <div className="form-group">
+                <label>Phone Number</label>
+                <input className="form-input" type="tel" placeholder="+91 98765 43210" value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} />
+              </div>
+            )}
+            <div className="form-group">
+              <label>Password</label>
+              <input className="form-input" type="password" placeholder="••••••••" value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} onKeyDown={e => e.key === "Enter" && handleSubmit()} />
+            </div>
+            {error && <div style={{ color: "var(--nonveg)", fontSize: 13, marginBottom: 12, background: "#FDEAEA", padding: "8px 12px", borderRadius: 8 }}>{error}</div>}
+            <button className="btn-primary" onClick={handleSubmit} disabled={loading}>{loading ? "Please wait..." : isLogin ? "Sign In 🍛" : "Create Account 🎉"}</button>
+            {isLogin && <><div className="login-divider">or</div></>}
+            <div className="login-switch">{isLogin ? "New to MealMart? " : "Already have an account? "}<a onClick={() => setIsLogin(!isLogin)}>{isLogin ? "Sign Up Free" : "Sign In"}</a></div>
+          </div>
+        </div>
+      );
+    }
+
+    // ─── CART PANEL ────────────────────────────────────────────────────────────────
+    function CartPanel({ cart, setCart, onClose, setPage }) {
+      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const updateQty = (id, delta) => {
+        setCart(prev => prev.map(i => i.id === id ? { ...i, qty: Math.max(0, i.qty + delta) } : i).filter(i => i.qty > 0));
+      };
+      return (
+        <div className="cart-overlay" onClick={onClose}>
+          <div className="cart-panel" onClick={e => e.stopPropagation()}>
+            <div className="cart-header">
+              <h3>🛒 Your Cart ({cart.length})</h3>
+              <button className="close-btn" onClick={onClose}>✕</button>
+            </div>
+            {cart.length === 0 ? (
+              <div className="cart-empty"><span>🍱</span><p>Your cart is empty. Browse our menu!</p></div>
+            ) : (
+              <>
+                <div style={{ flex: 1, overflowY: "auto" }}>
+                  {cart.map(item => (
+                    <div key={item.id} className="cart-item">
+                      <div><div className="cart-item-name">{item.emoji} {item.name}</div><div className="cart-item-price">₹{item.price} each</div></div>
+                      <div className="qty-ctrl">
+                        <button className="qty-btn" onClick={() => updateQty(item.id, -1)}>−</button>
+                        <span className="qty-num">{item.qty}</span>
+                        <button className="qty-btn" onClick={() => updateQty(item.id, +1)}>+</button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="cart-total-section">
+                  <div style={{ display: "flex", justifyContent: "space-between", fontFamily: "'Baloo 2'", fontWeight: 800, fontSize: 18, marginBottom: 12 }}>
+                    <span>Total</span><span>₹{total}</span>
+                  </div>
+                  <button className="btn-primary" onClick={() => { onClose(); setPage("payment"); }}>Proceed to Pay →</button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    // ─── APP ROOT ──────────────────────────────────────────────────────────────────
+    function App() {
+      const [user, setUser] = useState(null);
+      const [page, setPage] = useState("dashboard");
+      const [dietFilter, setDietFilter] = useState("all");
+      const [cart, setCart] = useState([]);
+      const [cartOpen, setCartOpen] = useState(false);
+      const [toast, setToast] = useState(null);
+
+      const [meals, setMeals] = useState(MEALS);
+      const [plans, setPlans] = useState([]);
+      const [orders, setOrders] = useState([]);
+      const [profile, setProfile] = useState(null);
+
+      const showToast = useCallback((msg) => {
+        setToast(msg);
+        setTimeout(() => setToast(null), 2500);
+      }, []);
+
+      const token = user?.access_token;
+
+      const fetchAppData = useCallback(async () => {
+        if (!token) return;
+        try {
+          const [mRes, pRes, oRes, profRes] = await Promise.all([
+            supabase.query("meals", token, "?select=*&order=id.asc"),
+            supabase.query("plans", token, "?select=*&order=price.asc"),
+            supabase.query("orders", token, `?user_id=eq.${user.user.id}&select=*,order_items(*)&order=created_at.desc`),
+            supabase.query("profiles", token, `?id=eq.${user.user.id}`)
+          ]);
+          if (mRes && mRes.length > 0) setMeals(mRes);
+          setPlans(pRes);
+          setOrders(oRes);
+          if (profRes.length > 0) setProfile(profRes[0]);
+        } catch (e) {
+          showToast("Error loading data: " + e.message);
+        }
+      }, [token, showToast, user]);
+
+      useEffect(() => {
+        fetchAppData();
+      }, [fetchAppData]);
+
+      const pages = {
+        dashboard: <Dashboard user={user} setPage={setPage} meals={meals} orders={orders} />,
+        meals: <MealsPage dietFilter={dietFilter} cart={cart} setCart={setCart} showToast={showToast} meals={meals} />,
+        plans: <PlansPage setPage={setPage} showToast={showToast} plans={plans} user={user} token={token} />,
+        payment: <PaymentPage cart={cart} setCart={setCart} showToast={showToast} setPage={setPage} user={user} token={token} refreshOrders={fetchAppData} />,
+        history: <OrderHistory showToast={showToast} orders={orders} />,
+        profile: <ProfilePage user={user} showToast={showToast} token={token} profile={profile} />,
+        settings: <SettingsPage dietFilter={dietFilter} setDietFilter={setDietFilter} showToast={showToast} token={token} />,
+      };
+
+      const pageTitles = { dashboard: "Dashboard", meals: "Browse Meals", plans: "Subscription Plans", payment: "Payment", history: "Order History", profile: "My Profile", settings: "Settings" };
+
+      if (!user) return <LoginPage onLogin={setUser} />;
+
+      return (
+        <div className="app-shell">
+          <Sidebar page={page} setPage={setPage} dietFilter={dietFilter} setDietFilter={setDietFilter}
+            onLogout={() => { supabase.signOut(token); setUser(null); setCart([]); }} user={user} />
+          <main className="main">
+            <div className="topbar">
+              <div className="topbar-title">{pageTitles[page]}</div>
+              <div className="topbar-right">
+                <button className="cart-btn" onClick={() => setCartOpen(true)}>
+                  🛒 Cart
+                  {cart.length > 0 && <span className="cart-badge">{cart.reduce((s, i) => s + i.qty, 0)}</span>}
+                </button>
+                <div className="topbar-avatar" onClick={() => setPage("profile")}>
+                  {(profile?.name || user?.user?.user_metadata?.name || user?.user?.email || "U").charAt(0).toUpperCase()}
+                </div>
+              </div>
+            </div>
+            {pages[page]}
+          </main>
+          {cartOpen && <CartPanel cart={cart} setCart={setCart} onClose={() => setCartOpen(false)} setPage={setPage} />}
+          {toast && <div className="toast">{toast}</div>}
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+
+</html>
