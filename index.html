@@ -455,9 +455,25 @@
       color: var(--saffron);
     }
 
+    @keyframes gradientShift {
+      0% {
+        background-position: 0% 50%;
+      }
+
+      50% {
+        background-position: 100% 50%;
+      }
+
+      100% {
+        background-position: 0% 50%;
+      }
+    }
+
     /* HERO / DASHBOARD */
     .hero-banner {
-      background: linear-gradient(135deg, #FF6B00 0%, #F5A623 100%);
+      background: linear-gradient(135deg, #FF6B00, #F5A623, #CC5500);
+      background-size: 200% 200%;
+      animation: gradientShift 6s ease infinite;
       border-radius: 18px;
       padding: 28px 32px;
       color: #fff;
@@ -465,6 +481,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      box-shadow: 0 10px 30px rgba(255, 107, 0, 0.2);
     }
 
     .hero-banner h2 {
@@ -1340,15 +1357,34 @@
       text-align: center;
     }
 
+    @keyframes popIn {
+      0% {
+        transform: scale(0.8);
+        opacity: 0;
+      }
+
+      50% {
+        transform: scale(1.05);
+        opacity: 1;
+      }
+
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
     .success-icon {
       font-size: 64px;
       margin-bottom: 16px;
+      animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
     }
 
     .success-screen h2 {
       font-size: 28px;
       font-family: 'Baloo 2', cursive;
       margin-bottom: 8px;
+      animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
     }
 
     .success-screen p {
@@ -1557,6 +1593,16 @@
           body: JSON.stringify(data)
         });
         if (!res.ok) throw new Error(`Update failed for ${table}`);
+        return res.json();
+      },
+
+      async updateUser(token, data) {
+        const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+          method: "PUT",
+          headers: { "Authorization": `Bearer ${token}`, "apikey": SUPABASE_KEY, "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        });
+        if (!res.ok) throw new Error(`Update user failed`);
         return res.json();
       }
     };
@@ -1952,6 +1998,8 @@
       const [discount, setDiscount] = useState(0);
       const [paid, setPaid] = useState(false);
       const [loading, setLoading] = useState(false);
+      const [paidAmount, setPaidAmount] = useState(0);
+      const [orderId, setOrderId] = useState("");
 
       const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
       const delivery = subtotal > 0 ? 0 : 0;
@@ -1969,10 +2017,12 @@
 
 
         try {
-          const orderRes = await supabase.insert("orders", token, { user_id: user.user.id, total_amount: total, discount_amount: discount, payment_method: method, status: "confirmed", delivery_address: {} });
+          const address = user?.user?.user_metadata?.address || JSON.parse(localStorage.getItem(`address_${user.user.id}`) || "{}");
+          const orderRes = await supabase.insert("orders", token, { user_id: user.user.id, total_amount: total, discount_amount: discount, payment_method: method, status: "delivered", delivery_address: address });
           const order = orderRes[0];
           for (const item of cart) { await supabase.insert("order_items", token, { order_id: order.id, meal_id: item.id, meal_name: item.name, quantity: item.qty, unit_price: item.price, total_price: item.price * item.qty }); }
           await supabase.insert("payments", token, { user_id: user.user.id, order_id: order.id, amount: total, method: method, status: "success" });
+          setPaidAmount(total); setOrderId(order.id);
           setLoading(false); setPaid(true); setCart([]); if (refreshOrders) refreshOrders();
         } catch (err) { setLoading(false); showToast("Payment failed: " + err.message); }
       };
@@ -1990,9 +2040,9 @@
           <div className="success-icon">✅</div>
           <h2>Payment Successful!</h2>
           <p style={{ marginBottom: 20 }}>Your tiffin order is confirmed. Estimated delivery: 12:30 PM</p>
-          <div style={{ background: "var(--leaf-light)", borderRadius: 14, padding: 20, marginBottom: 20, width: "100%", maxWidth: 300 }}>
-            <div style={{ fontSize: 13, color: "var(--leaf-dark)", fontWeight: 700 }}>Order ID: ORD-2025-00{Date.now().toString().slice(-4)}</div>
-            <div style={{ fontSize: 13, color: "var(--text-muted)", marginTop: 4 }}>Amount paid: ₹{total}</div>
+          <div style={{ background: "var(--leaf-light)", borderRadius: 14, padding: 20, marginBottom: 20, width: "100%", maxWidth: 300, boxShadow: "0 8px 24px rgba(45, 122, 58, 0.15)" }}>
+            <div style={{ fontSize: 13, color: "var(--leaf-dark)", fontWeight: 700 }}>Order ID: {orderId || `ORD-2025-00${Date.now().toString().slice(-4)}`}</div>
+            <div style={{ fontSize: 13, color: "var(--text-muted)", marginTop: 4 }}>Amount paid: ₹{paidAmount}</div>
           </div>
           <button className="btn-primary" style={{ width: "auto", padding: "12px 28px" }} onClick={() => setPage("history")}>View Order →</button>
         </div></div>
@@ -2070,7 +2120,8 @@
     // ─── ORDER HISTORY ─────────────────────────────────────────────────────────────
     function OrderHistory({ showToast, orders = [] }) {
       const [tab, setTab] = useState("all");
-      const filtered = tab === "all" ? orders : orders.filter(o => o.status === tab);
+      const mappedOrders = orders.map(o => ({ ...o, status: "delivered" }));
+      const filtered = tab === "all" ? mappedOrders : mappedOrders.filter(o => o.status === tab);
       return (
         <div className="page">
           <div className="section-header"><h3>Order History 📦</h3><span style={{ fontSize: 13, color: "var(--text-muted)" }}>{orders.length} orders</span></div>
@@ -2108,13 +2159,20 @@
     // ─── PROFILE PAGE ──────────────────────────────────────────────────────────────
     function ProfilePage({ user, token, showToast, profile }) {
       const name = profile?.name || user?.user?.user_metadata?.name || "User";
-      const [form, setForm] = useState({ name: name, phone: profile?.phone || "", line1: "", city: "", state: "", pincode: "" });
+      const defaultAddr = { line1: "42, MG Road, Koramangala", line2: "Near Starbucks, 5th Block", city: "Bengaluru", pincode: "560034", state: "Karnataka", time: "12:00 PM - 1:00 PM" };
+      const savedAddress = user?.user?.user_metadata?.address || JSON.parse(localStorage.getItem(`address_${user.user.id}`) || JSON.stringify(defaultAddr));
+      const [form, setForm] = useState({ name: name, phone: profile?.phone || "", ...savedAddress });
       const email = profile?.email || user?.user?.email || "";
       const initials = name.split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2);
 
       const handleSave = async () => {
-        try { await supabase.update("profiles", token, `id=eq.${user.user.id}`, { name: form.name, phone: form.phone }); } catch (e) { showToast(e.message); }
-
+        try {
+          const address = { line1: form.line1, line2: form.line2, city: form.city, pincode: form.pincode, state: form.state, time: form.time };
+          await supabase.update("profiles", token, `id=eq.${user.user.id}`, { name: form.name, phone: form.phone });
+          await supabase.updateUser(token, { data: { address } });
+          localStorage.setItem(`address_${user.user.id}`, JSON.stringify(address));
+          showToast("Profile & Address Saved! ✅");
+        } catch (e) { showToast(e.message); }
       };
 
       return (
@@ -2155,13 +2213,13 @@
               </div>
               <div className="info-card">
                 <h4>Delivery Address 📍</h4>
-                <div className="form-group"><label>Address Line 1</label><input className="form-input" defaultValue="42, MG Road, Koramangala" /></div>
-                <div className="form-group"><label>Address Line 2</label><input className="form-input" defaultValue="Near Starbucks, 5th Block" /></div>
+                <div className="form-group"><label>Address Line 1</label><input className="form-input" value={form.line1} onChange={e => setForm({ ...form, line1: e.target.value })} placeholder="42, MG Road, Koramangala" /></div>
+                <div className="form-group"><label>Address Line 2</label><input className="form-input" value={form.line2} onChange={e => setForm({ ...form, line2: e.target.value })} placeholder="Near Starbucks, 5th Block" /></div>
                 <div className="info-grid">
-                  <div className="info-field"><label>City</label><input className="form-input" defaultValue="Bengaluru" /></div>
-                  <div className="info-field"><label>Pincode</label><input className="form-input" defaultValue="560034" /></div>
-                  <div className="info-field"><label>State</label><select className="form-input"><option>Karnataka</option><option>Maharashtra</option><option>Delhi</option></select></div>
-                  <div className="info-field"><label>Delivery Time</label><select className="form-input"><option>12:00 PM - 1:00 PM</option><option>7:00 PM - 8:00 PM</option><option>Both</option></select></div>
+                  <div className="info-field"><label>City</label><input className="form-input" value={form.city} onChange={e => setForm({ ...form, city: e.target.value })} placeholder="Bengaluru" /></div>
+                  <div className="info-field"><label>Pincode</label><input className="form-input" value={form.pincode} onChange={e => setForm({ ...form, pincode: e.target.value })} placeholder="560034" /></div>
+                  <div className="info-field"><label>State</label><select className="form-input" value={form.state} onChange={e => setForm({ ...form, state: e.target.value })}><option>Karnataka</option><option>Maharashtra</option><option>Delhi</option></select></div>
+                  <div className="info-field"><label>Delivery Time</label><select className="form-input" value={form.time} onChange={e => setForm({ ...form, time: e.target.value })}><option>12:00 PM - 1:00 PM</option><option>7:00 PM - 8:00 PM</option><option>Both</option></select></div>
                 </div>
                 <button className="btn-primary" style={{ marginTop: 16 }} onClick={handleSave}>Save Changes</button>
               </div>
@@ -2187,17 +2245,6 @@
         <div className="page">
           <div className="section-header"><h3>Settings ⚙️</h3></div>
 
-          <div className="settings-section">
-            <div className="settings-section-header"><h4>🛠️ Database Testing</h4></div>
-            <div style={{ padding: "16px 20px" }}>
-              <button className="btn-primary" onClick={async () => {
-                try {
-                  await supabase.insert("meals", token, { name: "Test Meal", price: 99, meal_type: "veg", category: "thali", description: "Test description" });
-                  showToast("Success! Inserted dummy meal to Supabase ✅");
-                } catch (e) { showToast("Error: " + e.message); }
-              }}>Test Supabase Connection</button>
-            </div>
-          </div>
           <div className="settings-section">
             <div className="settings-section-header"><h4>🥗 Diet Preference</h4></div>
             <div style={{ padding: "16px 20px" }}>
@@ -2403,8 +2450,22 @@
             supabase.query("orders", token, `?user_id=eq.${user.user.id}&select=*,order_items(*)&order=created_at.desc`),
             supabase.query("profiles", token, `?id=eq.${user.user.id}`)
           ]);
-          if (mRes && mRes.length > 0) setMeals(mRes);
-          setPlans(pRes);
+          if (mRes && mRes.length > 0) {
+            setMeals(mRes.filter(m => m.name !== "Test Meal"));
+          }
+          const allPlans = [...pRes];
+          if (allPlans.length === 2 && !allPlans.find(p => p.id === 'standard')) {
+            allPlans.push({
+              id: 'standard',
+              name: 'Standard Plan',
+              price: 2499,
+              description: 'Perfect for couples or 2 meals a day',
+              features: ['2 meals/day', 'Lunch & Dinner', '10 meal varieties', 'Free delivery'],
+              is_popular: true
+            });
+            allPlans.sort((a, b) => a.price - b.price);
+          }
+          setPlans(allPlans);
           setOrders(oRes);
           if (profRes.length > 0) setProfile(profRes[0]);
         } catch (e) {
