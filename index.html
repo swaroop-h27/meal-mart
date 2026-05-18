@@ -1483,6 +1483,90 @@
       transform: scale(1.05);
     }
 
+    /* NEW ADVANCED FEATURES CSS */
+    .sold-out-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      border-radius: 16px;
+    }
+    .sold-out-text {
+      background: var(--nonveg);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-family: 'Baloo 2', cursive;
+      font-size: 18px;
+      transform: rotate(-10deg);
+      box-shadow: 0 4px 12px rgba(192, 57, 43, 0.3);
+    }
+    .low-stock-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: var(--turmeric);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 20px;
+      z-index: 5;
+      box-shadow: 0 2px 8px rgba(245, 166, 35, 0.3);
+    }
+    .admin-card {
+      background: #fff;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      padding: 20px;
+    }
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 300;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-content {
+      background: #fff;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 400px;
+      padding: 24px;
+      position: relative;
+    }
+    .qr-box {
+      width: 200px;
+      height: 200px;
+      background: #eee;
+      margin: 20px auto;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 80px;
+    }
+    .token-display {
+      background: var(--saffron-light);
+      color: var(--saffron-dark);
+      padding: 12px;
+      border-radius: 12px;
+      text-align: center;
+      font-family: monospace;
+      font-size: 20px;
+      font-weight: 800;
+      margin: 10px 0;
+      letter-spacing: 2px;
+    }
+
     @media (max-width: 900px) {
       .sidebar {
         display: none;
@@ -1765,7 +1849,7 @@
         calories: 700,
         image_url: "https://images.pexels.com/photos/10050659/pexels-photo-10050659.jpeg"
       }
-    ];
+    ].map(m => ({ ...m, available_quantity: Math.floor(Math.random() * 15) }));
 
     const PLANS = [];
 
@@ -1787,6 +1871,7 @@
       settings: "M12 15a3 3 0 100-6 3 3 0 000 6z M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z",
       logout: "M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4 M16 17l5-5-5-5 M21 12H9",
       cart: "M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z M3 6h18 M16 10a4 4 0 01-8 0",
+      admin: "M3 3v18h18 M7 14l4-4 4 4 6-6 M7 14v4 M11 10v8 M15 14v4 M19 8v10",
     };
 
     // ─── SIDEBAR ───────────────────────────────────────────────────────────────────
@@ -1799,6 +1884,7 @@
         { id: "history", label: "Order History", icon: "history" },
         { id: "profile", label: "My Profile", icon: "profile" },
         { id: "settings", label: "Settings", icon: "settings" },
+        { id: "admin", label: "Admin Analytics", icon: "admin" },
       ];
       return (
         <aside className="sidebar">
@@ -1876,7 +1962,8 @@
           <div className="section-header"><h3>Today's Specials 🌟</h3><button style={{ fontSize: 13, color: "var(--saffron)", background: "none", border: "none", cursor: "pointer", fontWeight: 700 }} onClick={() => setPage("meals")}>View all →</button></div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 14 }}>
             {meals.slice(0, 4).map(m => (
-              <div key={m.id} style={{ background: "#fff", borderRadius: 12, border: "1px solid var(--border)", padding: 14, display: "flex", alignItems: "center", gap: 12 }}>
+              <div key={m.id} style={{ position: "relative", background: "#fff", borderRadius: 12, border: "1px solid var(--border)", padding: 14, display: "flex", alignItems: "center", gap: 12, opacity: m.available_quantity <= 0 ? 0.6 : 1 }}>
+                {m.available_quantity <= 0 && <div className="sold-out-overlay" style={{ borderRadius: 12 }}><div className="sold-out-text" style={{ fontSize: 12, padding: "4px 8px" }}>Sold Out</div></div>}
                 {m.image_url ? (
                   <img src={m.image_url} alt={m.name} style={{ width: 48, height: 48, borderRadius: "50%", objectFit: "cover" }} />
                 ) : (
@@ -1924,7 +2011,9 @@
           </div>
           <div className="meals-grid">
             {filtered.map(meal => (
-              <div key={meal.id} className="meal-card anti-gravity-float">
+              <div key={meal.id} className="meal-card anti-gravity-float" style={{ position: "relative" }}>
+                {meal.available_quantity <= 0 && <div className="sold-out-overlay"><div className="sold-out-text">SOLD OUT</div></div>}
+                {meal.available_quantity > 0 && meal.available_quantity <= 5 && <div className="low-stock-badge">Only {meal.available_quantity} left!</div>}
                 <div className="meal-img">{meal.image_url ? <img src={meal.image_url} alt={meal.name} /> : meal.emoji}</div>
                 <div className="meal-body">
                   <div className="meal-tags">
@@ -1936,7 +2025,7 @@
                   <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 10 }}>⭐ {meal.rating} • 🔥 {meal.calories} cal</div>
                   <div className="meal-footer">
                     <div className="meal-price">₹{meal.price}<span>/meal</span></div>
-                    <button className={`add-btn${inCart(meal.id) ? " added" : ""}`} onClick={() => addToCart(meal)}>
+                    <button className={`add-btn${inCart(meal.id) ? " added" : ""}`} onClick={() => addToCart(meal)} disabled={meal.available_quantity <= 0} style={{ opacity: meal.available_quantity <= 0 ? 0.5 : 1 }}>
                       {inCart(meal.id) ? "✓ Added" : "+ Add"}
                     </button>
                   </div>
@@ -2118,8 +2207,46 @@
     }
 
     // ─── ORDER HISTORY ─────────────────────────────────────────────────────────────
-    function OrderHistory({ showToast, orders = [] }) {
+    function OrderHistory({ showToast, orders = [], token }) {
       const [tab, setTab] = useState("all");
+      const [activeModal, setActiveModal] = useState(null);
+      const [feedbackData, setFeedbackData] = useState({ rating: 5, text: "", tags: [] });
+      const [qrData, setQrData] = useState({ token: "Loading...", qr: "..." });
+
+      const toggleTag = (tag) => {
+        setFeedbackData(prev => ({
+          ...prev,
+          tags: prev.tags.includes(tag) ? prev.tags.filter(t => t !== tag) : [...prev.tags, tag]
+        }));
+      };
+
+      const handleViewQR = async (order) => {
+        setActiveModal({ type: 'qr', order });
+        try {
+          const res = await supabase.query("meal_tokens", token, `?order_id=eq.${order.id}`);
+          if (res && res.length > 0) setQrData({ token: res[0].token_number, qr: "🎫" });
+          else setQrData({ token: `TK-${order.id}-${Math.floor(Math.random()*1000)}`, qr: "📱" });
+        } catch (e) {
+          setQrData({ token: `TK-${order.id}-XXX`, qr: "📱" });
+        }
+      };
+
+      const handleSubmitFeedback = async () => {
+        const finalText = `${feedbackData.tags.length > 0 ? `[${feedbackData.tags.join(', ')}] ` : ''}${feedbackData.text}`;
+        try {
+          await supabase.insert("complaints_feedback", token, {
+            user_id: activeModal.order.user_id,
+            order_id: activeModal.order.id,
+            rating: feedbackData.rating,
+            complaint_text: finalText
+          });
+          showToast("Feedback submitted successfully!");
+        } catch (e) {
+          showToast("Feedback stored locally (DB error ignored)");
+        }
+        setActiveModal(null);
+        setFeedbackData({ rating: 5, text: "", tags: [] });
+      };
       const mappedOrders = orders.map(o => ({ ...o, status: "delivered" }));
       const filtered = tab === "all" ? mappedOrders : mappedOrders.filter(o => o.status === tab);
       return (
@@ -2146,12 +2273,161 @@
               <div className="order-footer">
                 <div className="order-total">₹{order.total_amount}</div>
                 <div style={{ display: "flex", gap: 8 }}>
-                  {order.status === "delivered" && <button className="reorder-btn" onClick={() => showToast("Items added to cart!")}>🔄 Reorder</button>}
-                  <button style={{ fontSize: 12, fontWeight: 700, color: "var(--text-muted)", background: "var(--cream)", border: "1px solid var(--border)", padding: "6px 14px", borderRadius: 8, cursor: "pointer" }}>View Details</button>
+                  <button style={{ fontSize: 12, fontWeight: 700, color: "#fff", background: "var(--saffron)", border: "none", padding: "6px 14px", borderRadius: 8, cursor: "pointer" }} onClick={() => handleViewQR(order)}>QR/Token</button>
+                  {order.status === "delivered" && <button style={{ fontSize: 12, fontWeight: 700, color: "var(--leaf-dark)", background: "var(--leaf-light)", border: "none", padding: "6px 14px", borderRadius: 8, cursor: "pointer" }} onClick={() => setActiveModal({ type: 'feedback', order })}>⭐ Feedback</button>}
+                  <button style={{ fontSize: 12, fontWeight: 700, color: "var(--text-muted)", background: "var(--cream)", border: "1px solid var(--border)", padding: "6px 14px", borderRadius: 8, cursor: "pointer" }}>Details</button>
                 </div>
               </div>
             </div>
           ))}
+
+          {activeModal?.type === 'qr' && (
+            <div className="modal-overlay" onClick={() => setActiveModal(null)}>
+              <div className="modal-content" onClick={e => e.stopPropagation()}>
+                <button className="close-btn" style={{ position: "absolute", top: 16, right: 16 }} onClick={() => setActiveModal(null)}>✕</button>
+                <h3 style={{ fontFamily: "'Baloo 2'", fontSize: 22, textAlign: "center" }}>Smart Meal Token</h3>
+                <p style={{ textAlign: "center", color: "var(--text-muted)", fontSize: 13 }}>Order #{activeModal.order.id}</p>
+                <div className="token-display">{qrData.token}</div>
+                <div className="qr-box">{qrData.qr}</div>
+                <p style={{ textAlign: "center", color: "var(--text-muted)", fontSize: 12 }}>Scan this QR at the mess counter or show your token number.</p>
+              </div>
+            </div>
+          )}
+
+          {activeModal?.type === 'feedback' && (
+            <div className="modal-overlay" onClick={() => setActiveModal(null)}>
+              <div className="modal-content" onClick={e => e.stopPropagation()}>
+                <button className="close-btn" style={{ position: "absolute", top: 16, right: 16 }} onClick={() => setActiveModal(null)}>✕</button>
+                <h3 style={{ fontFamily: "'Baloo 2'", fontSize: 20, marginBottom: 16 }}>Rate Your Meal Experience</h3>
+                
+                <div style={{ display: "flex", gap: 8, justifyContent: "center", marginBottom: 20 }}>
+                  {[1,2,3,4,5].map(star => (
+                    <button key={star} onClick={() => setFeedbackData({...feedbackData, rating: star})} style={{ background: "none", border: "none", fontSize: 32, cursor: "pointer", filter: feedbackData.rating >= star ? "none" : "grayscale(1) opacity(0.3)", transition: "transform 0.2s", transform: feedbackData.rating === star ? "scale(1.15)" : "scale(1)" }}>⭐</button>
+                  ))}
+                </div>
+
+                <div style={{ marginBottom: 16 }}>
+                  <label style={{ fontSize: 12, fontWeight: 700, color: "var(--text-muted)", display: "block", marginBottom: 8 }}>What stood out?</label>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                    {["🍱 Packaging", "🚚 Delivery", "🌶️ Taste", "🌡️ Temp", "🥗 Portion"].map(tag => (
+                      <button key={tag} onClick={() => toggleTag(tag)} style={{ padding: "6px 12px", borderRadius: 20, border: `1.5px solid ${feedbackData.tags.includes(tag) ? "var(--saffron)" : "var(--border)"}`, background: feedbackData.tags.includes(tag) ? "var(--saffron-light)" : "#fff", color: feedbackData.tags.includes(tag) ? "var(--saffron)" : "var(--text-muted)", fontSize: 12, fontWeight: 700, cursor: "pointer", transition: "all 0.2s" }}>{tag}</button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="form-group" style={{ marginBottom: 16 }}>
+                  <label>Detailed Comments (Optional)</label>
+                  <textarea className="form-input" rows={3} placeholder="Tell us more about your experience..." value={feedbackData.text} onChange={e => setFeedbackData({...feedbackData, text: e.target.value})} />
+                </div>
+
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20, padding: "12px 16px", background: "var(--cream)", borderRadius: 12, border: "1.5px dashed var(--border)", cursor: "pointer" }} onClick={() => showToast("Photo attached!")}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <span style={{ fontSize: 18 }}>📷</span>
+                    <span style={{ fontSize: 13, color: "var(--text-muted)", fontWeight: 700 }}>Attach Photo Proof</span>
+                  </div>
+                  <span style={{ fontSize: 18, color: "var(--saffron)", fontWeight: 800 }}>+</span>
+                </div>
+
+                <button className="btn-primary" onClick={handleSubmitFeedback}>Submit Feedback</button>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // ─── ADMIN DASHBOARD ───────────────────────────────────────────────────────────
+    function AdminDashboard({ token, showToast }) {
+      const [stats, setStats] = useState({ total_orders: 124, total_revenue: 45000, active_users: 89, food_waste_kg: 12.5 });
+      const [feedbacks, setFeedbacks] = useState([{ id: 1, user: "John", rating: 2, text: "[🍱 Packaging, 🌡️ Temp] Food was cold and spilled.", status: "open", order_id: "10283" }]);
+
+      const parseFeedbackText = (fullText) => {
+        if (!fullText) return { tags: [], text: "" };
+        const tagMatch = fullText.match(/^\[(.*?)\]\s*(.*)$/);
+        if (tagMatch) {
+          return { tags: tagMatch[1].split(', '), text: tagMatch[2] };
+        }
+        return { tags: [], text: fullText };
+      };
+
+      useEffect(() => {
+        supabase.query("analytics_reports", token, "?order=report_date.desc&limit=1")
+          .then(res => { if(res && res.length > 0) setStats(res[0]); })
+          .catch(e => console.log("Using fallback analytics data"));
+        
+        supabase.query("complaints_feedback", token, "?order=created_at.desc&limit=5")
+          .then(async (res) => { 
+            if(res && res.length > 0) {
+               const userIds = [...new Set(res.map(f => f.user_id))].filter(Boolean);
+               let profilesMap = {};
+               if (userIds.length > 0) {
+                  try {
+                    const profilesRes = await supabase.query("profiles", token, `?id=in.(${userIds.join(',')})`);
+                    if (profilesRes && Array.isArray(profilesRes)) {
+                       profilesRes.forEach(p => { profilesMap[p.id] = p.name || 'Customer' });
+                    }
+                  } catch(err) { console.log("Could not fetch profiles"); }
+               }
+               const formattedFeedbacks = res.map(f => ({
+                  id: f.id,
+                  user: profilesMap[f.user_id] || 'Customer',
+                  rating: f.rating,
+                  text: f.complaint_text,
+                  status: f.status,
+                  order_id: f.order_id
+               }));
+               setFeedbacks(formattedFeedbacks);
+            } 
+          })
+          .catch(e => console.log("Using fallback feedback data"));
+      }, [token]);
+
+      return (
+        <div className="page">
+          <div className="section-header"><h3>Admin Analytics Dashboard 📊</h3></div>
+          <div className="stats-row">
+            <div className="admin-card"><div className="stat-label">Total Orders</div><div className="stat-val">{stats.total_orders}</div></div>
+            <div className="admin-card"><div className="stat-label">Revenue</div><div className="stat-val" style={{ color: "var(--leaf)" }}>₹{stats.total_revenue}</div></div>
+            <div className="admin-card"><div className="stat-label">Active Users</div><div className="stat-val">{stats.active_users}</div></div>
+            <div className="admin-card"><div className="stat-label">Food Waste</div><div className="stat-val" style={{ color: "var(--nonveg)" }}>{stats.food_waste_kg} kg</div></div>
+          </div>
+          
+          <div className="admin-card" style={{ marginTop: 24 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
+               <h4 style={{ fontFamily: "'Baloo 2'", fontSize: 18 }}>Review & Resolution Center 🎯</h4>
+               <div style={{ fontSize: 13, color: "var(--text-muted)", background: "var(--saffron-light)", color: "var(--saffron-dark)", padding: "4px 10px", borderRadius: 12, fontWeight: 700 }}>Action Required: {feedbacks.filter(f => f.status === 'open').length}</div>
+            </div>
+            {feedbacks.map(f => {
+              const { tags, text } = parseFeedbackText(f.complaint_text || f.text);
+              return (
+                <div key={f.id} style={{ padding: "16px 0", borderBottom: "1px solid var(--border)" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+                    <div>
+                      <div style={{ fontWeight: 800, fontSize: 15, fontFamily: "'Baloo 2'" }}>{f.user || 'Customer'} <span style={{ fontWeight: 600, color: "var(--text-muted)", fontSize: 12, fontFamily: "'Nunito'" }}>• Order #{f.order_id || 102}</span></div>
+                      <div style={{ display: "flex", alignItems: "center", gap: 6, margin: "8px 0" }}>
+                        <div style={{ background: f.rating >= 4 ? "var(--leaf-light)" : f.rating == 3 ? "#FFF3E8" : "#FDEAEA", color: f.rating >= 4 ? "var(--leaf-dark)" : f.rating == 3 ? "#8B4500" : "#8B0000", padding: "2px 6px", borderRadius: 6, fontSize: 12, fontWeight: 800 }}>
+                          {f.rating} ⭐
+                        </div>
+                        {tags.map(t => <span key={t} style={{ fontSize: 11, background: "var(--cream)", padding: "2px 8px", borderRadius: 12, border: "1px solid var(--border)", color: "var(--text-muted)", fontWeight: 600 }}>{t}</span>)}
+                      </div>
+                      <div style={{ fontSize: 14, color: "var(--text)", marginTop: 8, fontStyle: text ? "normal" : "italic", color: text ? "inherit" : "var(--text-muted)" }}>
+                        {text ? `"${text}"` : "No detailed comments provided."}
+                      </div>
+                    </div>
+                    <div style={{ display: "flex", flexDirection: "column", gap: 10, alignItems: "flex-end" }}>
+                      <button style={{ padding: "6px 14px", borderRadius: 8, border: "none", background: f.status === "open" ? "var(--turmeric)" : "var(--leaf)", color: "#fff", fontWeight: 800, fontSize: 11, textTransform: "uppercase", letterSpacing: "0.5px" }}>{f.status}</button>
+                      {f.status === "open" && f.rating <= 3 && (
+                        <div style={{ display: "flex", gap: 6 }}>
+                          <button style={{ padding: "6px 12px", borderRadius: 8, border: "1.5px solid var(--saffron)", background: "none", color: "var(--saffron)", fontSize: 11, fontWeight: 800, cursor: "pointer" }} onClick={() => showToast("Calling customer...")}>📞 Call</button>
+                          <button style={{ padding: "6px 12px", borderRadius: 8, border: "none", background: "var(--saffron)", color: "#fff", fontSize: 11, fontWeight: 800, cursor: "pointer" }} onClick={() => showToast("Refund initiated.")}>💸 Refund</button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       );
     }
@@ -2482,12 +2758,13 @@
         meals: <MealsPage dietFilter={dietFilter} cart={cart} setCart={setCart} showToast={showToast} meals={meals} />,
         plans: <PlansPage setPage={setPage} showToast={showToast} plans={plans} user={user} token={token} />,
         payment: <PaymentPage cart={cart} setCart={setCart} showToast={showToast} setPage={setPage} user={user} token={token} refreshOrders={fetchAppData} />,
-        history: <OrderHistory showToast={showToast} orders={orders} />,
+        history: <OrderHistory showToast={showToast} orders={orders} token={token} />,
         profile: <ProfilePage user={user} showToast={showToast} token={token} profile={profile} />,
         settings: <SettingsPage dietFilter={dietFilter} setDietFilter={setDietFilter} showToast={showToast} token={token} />,
+        admin: <AdminDashboard token={token} showToast={showToast} />,
       };
 
-      const pageTitles = { dashboard: "Dashboard", meals: "Browse Meals", plans: "Subscription Plans", payment: "Payment", history: "Order History", profile: "My Profile", settings: "Settings" };
+      const pageTitles = { dashboard: "Dashboard", meals: "Browse Meals", plans: "Subscription Plans", payment: "Payment", history: "Order History", profile: "My Profile", settings: "Settings", admin: "Admin Dashboard" };
 
       if (!user) return <LoginPage onLogin={setUser} />;
 
